@@ -1,0 +1,4 @@
+[ablation] xNet-I-  0: iter 4000 a1=0.8095 abs_rel=0.1479 rmse=0.4970
+[ablation] xNet-I-22k: iter 4000 a1=0.8340 abs_rel=0.1364 rmse=0.4658
+[ablation] Abs Rel reduction from 22k decoder pre-training: 7.79% (paper: 7.69%)
+[demo] RESULT: PASS (pre-trained decoder better than random decoder)

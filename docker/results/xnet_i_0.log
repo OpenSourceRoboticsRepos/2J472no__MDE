@@ -1,0 +1,1070 @@
+2026-12-18 06:38:53,057 - depth - INFO - Environment info:
+------------------------------------------------------------
+sys.platform: linux
+Python: 3.10.9 (main, Mar  8 2023, 10:47:38) [GCC 11.2.0]
+CUDA available: True
+GPU 0: NVIDIA GeForce RTX 3080 Laptop GPU
+CUDA_HOME: None
+GCC: n/a
+PyTorch: 2.0.0
+PyTorch compiling details: PyTorch built with:
+  - GCC 9.3
+  - C++ Version: 201703
+  - Intel(R) oneAPI Math Kernel Library Version 2021.4-Product Build 20210904 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v2.7.3 (Git Hash 6dbeffbae1f23cbbeae17adb7b5b13f1f37c080e)
+  - OpenMP 201511 (a.k.a. OpenMP 4.5)
+  - LAPACK is enabled (usually provided by MKL)
+  - NNPACK is enabled
+  - CPU capability usage: AVX2
+  - CUDA Runtime 11.7
+  - NVCC architecture flags: -gencode;arch=compute_37,code=sm_37;-gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_61,code=sm_61;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_37,code=compute_37
+  - CuDNN 8.5
+  - Magma 2.6.1
+  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CUDA_VERSION=11.7, CUDNN_VERSION=8.5.0, CXX_COMPILER=/opt/rh/devtoolset-9/root/usr/bin/c++, CXX_FLAGS= -D_GLIBCXX_USE_CXX11_ABI=0 -fabi-version=11 -Wno-deprecated -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOROCTRACER -DUSE_FBGEMM -DUSE_QNNPACK -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wunused-local-typedefs -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-strict-overflow -Wno-strict-aliasing -Wno-error=deprecated-declarations -Wno-stringop-overflow -Wno-psabi -Wno-error=pedantic -Wno-error=redundant-decls -Wno-error=old-style-cast -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Werror=cast-function-type -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_DISABLE_GPU_ASSERTS=ON, TORCH_VERSION=2.0.0, USE_CUDA=ON, USE_CUDNN=ON, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=ON, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, 
+
+TorchVision: 0.15.0
+OpenCV: 4.8.1
+MMCV: 1.7.2
+MMCV Compiler: GCC 9.3
+MMCV CUDA Compiler: 11.7
+Depth: 0.1.1+unknown
+------------------------------------------------------------
+
+2026-12-18 06:38:53,058 - depth - INFO - Distributed training: True
+2026-12-18 06:38:53,207 - depth - INFO - Config:
+dataset_type = 'NYUDataset'
+data_root = '/data/nyu_official'
+img_norm_cfg = dict(
+    mean=[123.675, 116.28, 103.53], std=[58.395, 57.12, 57.375], to_rgb=True)
+crop_size = (416, 544)
+train_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(type='DepthLoadAnnotations'),
+    dict(type='NYUMask'),
+    dict(type='RandomRotate', prob=0.5, degree=2.5),
+    dict(type='RandomFlip', prob=0.5),
+    dict(
+        type='ColorAug',
+        prob=0.5,
+        gamma_range=[0.9, 1.1],
+        brightness_range=[0.75, 1.25],
+        color_range=[0.9, 1.1]),
+    dict(
+        type='Normalize',
+        mean=[123.675, 116.28, 103.53],
+        std=[58.395, 57.12, 57.375],
+        to_rgb=True),
+    dict(type='DefaultFormatBundle'),
+    dict(
+        type='Collect',
+        keys=['img', 'depth_gt'],
+        meta_keys=('filename', 'ori_filename', 'ori_shape', 'img_shape',
+                   'pad_shape', 'scale_factor', 'flip', 'flip_direction',
+                   'img_norm_cfg', 'cam_intrinsic'))
+]
+test_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(
+        type='MultiScaleFlipAug',
+        img_scale=(480, 640),
+        flip=True,
+        flip_direction='horizontal',
+        transforms=[
+            dict(type='RandomFlip', direction='horizontal'),
+            dict(
+                type='Normalize',
+                mean=[123.675, 116.28, 103.53],
+                std=[58.395, 57.12, 57.375],
+                to_rgb=True),
+            dict(type='ImageToTensor', keys=['img']),
+            dict(
+                type='Collect',
+                keys=['img'],
+                meta_keys=('filename', 'ori_filename', 'ori_shape',
+                           'img_shape', 'pad_shape', 'scale_factor', 'flip',
+                           'flip_direction', 'img_norm_cfg', 'cam_intrinsic'))
+        ])
+]
+eval_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(type='RandomFlip', prob=0.0),
+    dict(
+        type='Normalize',
+        mean=[123.675, 116.28, 103.53],
+        std=[58.395, 57.12, 57.375],
+        to_rgb=True),
+    dict(type='ImageToTensor', keys=['img']),
+    dict(
+        type='Collect',
+        keys=['img'],
+        meta_keys=('filename', 'ori_filename', 'ori_shape', 'img_shape',
+                   'pad_shape', 'scale_factor', 'flip', 'flip_direction',
+                   'img_norm_cfg', 'cam_intrinsic'))
+]
+data = dict(
+    samples_per_gpu=8,
+    workers_per_gpu=6,
+    train=dict(
+        type='NYUDataset',
+        data_root='/data/nyu_official',
+        depth_scale=1000,
+        split='official_train.txt',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='DepthLoadAnnotations'),
+            dict(type='NYUMask'),
+            dict(type='RandomRotate', prob=0.5, degree=2.5),
+            dict(type='RandomFlip', prob=0.5),
+            dict(
+                type='ColorAug',
+                prob=0.5,
+                gamma_range=[0.9, 1.1],
+                brightness_range=[0.75, 1.25],
+                color_range=[0.9, 1.1]),
+            dict(
+                type='Normalize',
+                mean=[123.675, 116.28, 103.53],
+                std=[58.395, 57.12, 57.375],
+                to_rgb=True),
+            dict(type='DefaultFormatBundle'),
+            dict(
+                type='Collect',
+                keys=['img', 'depth_gt'],
+                meta_keys=('filename', 'ori_filename', 'ori_shape',
+                           'img_shape', 'pad_shape', 'scale_factor', 'flip',
+                           'flip_direction', 'img_norm_cfg', 'cam_intrinsic'))
+        ],
+        garg_crop=False,
+        eigen_crop=True,
+        min_depth=0.001,
+        max_depth=10),
+    val=dict(
+        type='NYUDataset',
+        data_root='/data/nyu_official',
+        depth_scale=1000,
+        split='official_test.txt',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                type='MultiScaleFlipAug',
+                img_scale=(480, 640),
+                flip=True,
+                flip_direction='horizontal',
+                transforms=[
+                    dict(type='RandomFlip', direction='horizontal'),
+                    dict(
+                        type='Normalize',
+                        mean=[123.675, 116.28, 103.53],
+                        std=[58.395, 57.12, 57.375],
+                        to_rgb=True),
+                    dict(type='ImageToTensor', keys=['img']),
+                    dict(
+                        type='Collect',
+                        keys=['img'],
+                        meta_keys=('filename', 'ori_filename', 'ori_shape',
+                                   'img_shape', 'pad_shape', 'scale_factor',
+                                   'flip', 'flip_direction', 'img_norm_cfg',
+                                   'cam_intrinsic'))
+                ])
+        ],
+        garg_crop=False,
+        eigen_crop=True,
+        min_depth=0.001,
+        max_depth=10),
+    test=dict(
+        type='NYUDataset',
+        data_root='/data/nyu_official',
+        depth_scale=1000,
+        split='official_test.txt',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                type='MultiScaleFlipAug',
+                img_scale=(480, 640),
+                flip=True,
+                flip_direction='horizontal',
+                transforms=[
+                    dict(type='RandomFlip', direction='horizontal'),
+                    dict(
+                        type='Normalize',
+                        mean=[123.675, 116.28, 103.53],
+                        std=[58.395, 57.12, 57.375],
+                        to_rgb=True),
+                    dict(type='ImageToTensor', keys=['img']),
+                    dict(
+                        type='Collect',
+                        keys=['img'],
+                        meta_keys=('filename', 'ori_filename', 'ori_shape',
+                                   'img_shape', 'pad_shape', 'scale_factor',
+                                   'flip', 'flip_direction', 'img_norm_cfg',
+                                   'cam_intrinsic'))
+                ])
+        ],
+        garg_crop=False,
+        eigen_crop=True,
+        min_depth=0.001,
+        max_depth=10))
+log_config = dict(
+    interval=50, hooks=[dict(type='TextLoggerHook', by_epoch=False)])
+dist_params = dict(backend='nccl')
+log_level = 'INFO'
+load_from = ''
+resume_from = None
+workflow = [('train', 1)]
+cudnn_benchmark = True
+custom_imports = dict(imports=['xnet_convnext'], allow_failed_imports=False)
+model = dict(
+    type='DepthEncoderDecoder',
+    backbone=dict(type='EmptyE'),
+    decode_head=dict(
+        type='ConvXConvI',
+        in_channels=0,
+        channels=96,
+        scale_up=True,
+        min_depth=0.001,
+        max_depth=10.0,
+        encoder_name='convnext_tiny.fb_in22k',
+        decoder_name='convnext_tiny.fb_in22k',
+        encoder_pretrained=True,
+        decoder_pretrained=False,
+        encoder_drop_path_rate=0.1,
+        encoder_channels=(96, 192, 384, 768),
+        decoder_channels=(96, 192, 384, 768),
+        loss_decode=dict(type='SigLoss', valid_mask=True, loss_weight=1.0)),
+    train_cfg=dict(),
+    test_cfg=dict(mode='whole'))
+find_unused_parameters = True
+optimizer = dict(
+    type='AdamW', lr=0.0001, betas=(0.9, 0.999), weight_decay=0.01)
+optimizer_config = dict()
+max_iters = 4000
+lr_config = dict(
+    policy='poly',
+    warmup='linear',
+    warmup_iters=200,
+    warmup_ratio=1e-06,
+    power=1.0,
+    min_lr=0.0,
+    by_epoch=False)
+runner = dict(type='IterBasedRunner', max_iters=4000)
+checkpoint_config = dict(by_epoch=False, max_keep_ckpts=1, interval=4000)
+evaluation = dict(
+    by_epoch=False,
+    interval=1000,
+    pre_eval=True,
+    rule='less',
+    save_best='abs_rel',
+    greater_keys=('a1', 'a2', 'a3'),
+    less_keys=('abs_rel', 'rmse'))
+work_dir = '/data/work_dirs/xnet_i_0'
+gpu_ids = range(0, 2)
+
+2026-12-18 06:38:53,207 - depth - INFO - Set random seed to 0, deterministic: False
+2026-12-18 06:38:54,752 - depth - INFO - DepthEncoderDecoder(
+  (backbone): EmptyE()
+  (decode_head): ConvXConvI(
+    align_corners=False
+    (loss_decode): SigLoss()
+    (conv_depth): Conv2d(96, 1, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (relu): ReLU()
+    (sigmoid): Sigmoid()
+    (m1): ConvNeXt(
+      (stem): Sequential(
+        (0): Conv2d(3, 96, kernel_size=(4, 4), stride=(4, 4))
+        (1): LayerNorm2d((96,), eps=1e-06, elementwise_affine=True)
+      )
+      (stages): Sequential(
+        (0): ConvNeXtStage(
+          (downsample): Identity()
+          (blocks): Sequential(
+            (0): ConvNeXtBlock(
+              (conv_dw): Conv2d(96, 96, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=96)
+              (norm): LayerNorm((96,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=96, out_features=384, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=384, out_features=96, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (1): ConvNeXtBlock(
+              (conv_dw): Conv2d(96, 96, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=96)
+              (norm): LayerNorm((96,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=96, out_features=384, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=384, out_features=96, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.006)
+            )
+            (2): ConvNeXtBlock(
+              (conv_dw): Conv2d(96, 96, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=96)
+              (norm): LayerNorm((96,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=96, out_features=384, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=384, out_features=96, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.012)
+            )
+          )
+        )
+        (1): ConvNeXtStage(
+          (downsample): Sequential(
+            (0): LayerNorm2d((96,), eps=1e-06, elementwise_affine=True)
+            (1): Conv2d(96, 192, kernel_size=(2, 2), stride=(2, 2))
+          )
+          (blocks): Sequential(
+            (0): ConvNeXtBlock(
+              (conv_dw): Conv2d(192, 192, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=192)
+              (norm): LayerNorm((192,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=192, out_features=768, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=768, out_features=192, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.018)
+            )
+            (1): ConvNeXtBlock(
+              (conv_dw): Conv2d(192, 192, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=192)
+              (norm): LayerNorm((192,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=192, out_features=768, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=768, out_features=192, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.024)
+            )
+            (2): ConvNeXtBlock(
+              (conv_dw): Conv2d(192, 192, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=192)
+              (norm): LayerNorm((192,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=192, out_features=768, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=768, out_features=192, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.029)
+            )
+          )
+        )
+        (2): ConvNeXtStage(
+          (downsample): Sequential(
+            (0): LayerNorm2d((192,), eps=1e-06, elementwise_affine=True)
+            (1): Conv2d(192, 384, kernel_size=(2, 2), stride=(2, 2))
+          )
+          (blocks): Sequential(
+            (0): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.035)
+            )
+            (1): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.041)
+            )
+            (2): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.047)
+            )
+            (3): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.053)
+            )
+            (4): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.059)
+            )
+            (5): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.065)
+            )
+            (6): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.071)
+            )
+            (7): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.076)
+            )
+            (8): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.082)
+            )
+          )
+        )
+        (3): ConvNeXtStage(
+          (downsample): Sequential(
+            (0): LayerNorm2d((384,), eps=1e-06, elementwise_affine=True)
+            (1): Conv2d(384, 768, kernel_size=(2, 2), stride=(2, 2))
+          )
+          (blocks): Sequential(
+            (0): ConvNeXtBlock(
+              (conv_dw): Conv2d(768, 768, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=768)
+              (norm): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=768, out_features=3072, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=3072, out_features=768, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.088)
+            )
+            (1): ConvNeXtBlock(
+              (conv_dw): Conv2d(768, 768, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=768)
+              (norm): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=768, out_features=3072, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=3072, out_features=768, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.094)
+            )
+            (2): ConvNeXtBlock(
+              (conv_dw): Conv2d(768, 768, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=768)
+              (norm): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=768, out_features=3072, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=3072, out_features=768, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): DropPath(drop_prob=0.100)
+            )
+          )
+        )
+      )
+      (norm_pre): Identity()
+      (head): Identity()
+    )
+    (m2): ConvNeXt(
+      (stem): Sequential(
+        (0): Conv2d(3, 96, kernel_size=(4, 4), stride=(4, 4))
+        (1): LayerNorm2d((96,), eps=1e-06, elementwise_affine=True)
+      )
+      (stages): Sequential(
+        (0): ConvNeXtStage(
+          (downsample): Identity()
+          (blocks): Sequential(
+            (0): ConvNeXtBlock(
+              (conv_dw): Conv2d(96, 96, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=96)
+              (norm): LayerNorm((96,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=96, out_features=384, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=384, out_features=96, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (1): ConvNeXtBlock(
+              (conv_dw): Conv2d(96, 96, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=96)
+              (norm): LayerNorm((96,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=96, out_features=384, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=384, out_features=96, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (2): ConvNeXtBlock(
+              (conv_dw): Conv2d(96, 96, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=96)
+              (norm): LayerNorm((96,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=96, out_features=384, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=384, out_features=96, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+          )
+        )
+        (1): ConvNeXtStage(
+          (downsample): Sequential(
+            (0): LayerNorm2d((96,), eps=1e-06, elementwise_affine=True)
+            (1): Conv2d(96, 192, kernel_size=(2, 2), stride=(2, 2))
+          )
+          (blocks): Sequential(
+            (0): ConvNeXtBlock(
+              (conv_dw): Conv2d(192, 192, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=192)
+              (norm): LayerNorm((192,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=192, out_features=768, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=768, out_features=192, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (1): ConvNeXtBlock(
+              (conv_dw): Conv2d(192, 192, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=192)
+              (norm): LayerNorm((192,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=192, out_features=768, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=768, out_features=192, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (2): ConvNeXtBlock(
+              (conv_dw): Conv2d(192, 192, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=192)
+              (norm): LayerNorm((192,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=192, out_features=768, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=768, out_features=192, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+          )
+        )
+        (2): ConvNeXtStage(
+          (downsample): Sequential(
+            (0): LayerNorm2d((192,), eps=1e-06, elementwise_affine=True)
+            (1): Conv2d(192, 384, kernel_size=(2, 2), stride=(2, 2))
+          )
+          (blocks): Sequential(
+            (0): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (1): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (2): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (3): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (4): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (5): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (6): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (7): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (8): ConvNeXtBlock(
+              (conv_dw): Conv2d(384, 384, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=384)
+              (norm): LayerNorm((384,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=384, out_features=1536, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=1536, out_features=384, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+          )
+        )
+        (3): ConvNeXtStage(
+          (downsample): Sequential(
+            (0): LayerNorm2d((384,), eps=1e-06, elementwise_affine=True)
+            (1): Conv2d(384, 768, kernel_size=(2, 2), stride=(2, 2))
+          )
+          (blocks): Sequential(
+            (0): ConvNeXtBlock(
+              (conv_dw): Conv2d(768, 768, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=768)
+              (norm): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=768, out_features=3072, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=3072, out_features=768, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (1): ConvNeXtBlock(
+              (conv_dw): Conv2d(768, 768, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=768)
+              (norm): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=768, out_features=3072, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=3072, out_features=768, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+            (2): ConvNeXtBlock(
+              (conv_dw): Conv2d(768, 768, kernel_size=(7, 7), stride=(1, 1), padding=(3, 3), groups=768)
+              (norm): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+              (mlp): Mlp(
+                (fc1): Linear(in_features=768, out_features=3072, bias=True)
+                (act): GELU()
+                (drop1): Dropout(p=0.0, inplace=False)
+                (norm): Identity()
+                (fc2): Linear(in_features=3072, out_features=768, bias=True)
+                (drop2): Dropout(p=0.0, inplace=False)
+              )
+              (shortcut): Identity()
+              (drop_path): Identity()
+            )
+          )
+        )
+      )
+      (norm_pre): Identity()
+      (head): Identity()
+    )
+    (rb4): ReOrderBHWC(
+      (norm): RmsNorm()
+      (proj1): Linear(in_features=768, out_features=4096, bias=True)
+      (resize): PixelShuffle(upscale_factor=8)
+      (proj2): Linear(in_features=64, out_features=3, bias=True)
+    )
+    (rbx1): ReOrderBHWC(
+      (norm): RmsNorm()
+      (proj1): Linear(in_features=96, out_features=256, bias=True)
+      (resize): Identity()
+      (proj2): Linear(in_features=256, out_features=96, bias=True)
+    )
+    (rbx2): ReOrderBHWC(
+      (norm): RmsNorm()
+      (proj1): Linear(in_features=192, out_features=512, bias=True)
+      (resize): PixelShuffle(upscale_factor=2)
+      (proj2): Linear(in_features=128, out_features=96, bias=True)
+    )
+    (rbx3): ReOrderBHWC(
+      (norm): RmsNorm()
+      (proj1): Linear(in_features=384, out_features=1024, bias=True)
+      (resize): PixelShuffle(upscale_factor=4)
+      (proj2): Linear(in_features=64, out_features=96, bias=True)
+    )
+    (rbx4): ReOrderBHWC(
+      (norm): RmsNorm()
+      (proj1): Linear(in_features=768, out_features=2048, bias=True)
+      (resize): PixelShuffle(upscale_factor=8)
+      (proj2): Linear(in_features=32, out_features=96, bias=True)
+    )
+    (rbf): ReOrderBHWC(
+      (norm): RmsNorm()
+      (proj1): Linear(in_features=384, out_features=512, bias=True)
+      (resize): PixelShuffle(upscale_factor=2)
+      (proj2): Linear(in_features=128, out_features=96, bias=True)
+    )
+  )
+)
+2026-12-18 06:38:54,759 - depth - INFO - Loaded 795 images. Totally 0 invalid pairs are filtered
+2026-12-18 06:38:55,602 - depth - INFO - Loaded 654 images. Totally 0 invalid pairs are filtered
+2026-12-18 06:38:55,603 - depth - INFO - Start running, host: runner@3bce6898179b, work_dir: /data/work_dirs/xnet_i_0
+2026-12-18 06:38:55,603 - depth - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) PolyLrUpdaterHook                  
+(NORMAL      ) CheckpointHook                     
+(LOW         ) DistEvalHook                       
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) PolyLrUpdaterHook                  
+(LOW         ) IterTimerHook                      
+(LOW         ) DistEvalHook                       
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) PolyLrUpdaterHook                  
+(LOW         ) IterTimerHook                      
+(LOW         ) DistEvalHook                       
+ -------------------- 
+after_train_iter:
+(ABOVE_NORMAL) OptimizerHook                      
+(NORMAL      ) CheckpointHook                     
+(LOW         ) IterTimerHook                      
+(LOW         ) DistEvalHook                       
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) CheckpointHook                     
+(LOW         ) DistEvalHook                       
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_val_epoch:
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_val_iter:
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_val_epoch:
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+after_run:
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+2026-12-18 06:38:55,603 - depth - INFO - workflow: [('train', 1)], max: 4000 iters
+2026-12-18 06:38:55,603 - depth - INFO - Checkpoints will be saved to /data/work_dirs/xnet_i_0 by HardDiskBackend.
+2026-12-18 06:40:10,449 - depth - INFO - Iter [50/4000]	lr: 2.420e-05, eta: 1:20:03, time: 1.216, data_time: 0.010, memory: 14360, decode.loss_depth: 0.5172, loss: 0.5172
+2026-12-18 06:41:13,711 - depth - INFO - Iter [100/4000]	lr: 4.827e-05, eta: 1:20:38, time: 1.265, data_time: 0.051, memory: 14360, decode.loss_depth: 0.4582, loss: 0.4582
+2026-12-18 06:42:14,918 - depth - INFO - Iter [150/4000]	lr: 7.172e-05, eta: 1:19:15, time: 1.224, data_time: 0.005, memory: 14360, decode.loss_depth: 0.3682, loss: 0.3682
+2026-12-18 06:43:19,324 - depth - INFO - Iter [200/4000]	lr: 9.455e-05, eta: 1:19:03, time: 1.288, data_time: 0.051, memory: 14360, decode.loss_depth: 0.3317, loss: 0.3317
+2026-12-18 06:44:21,768 - depth - INFO - Iter [250/4000]	lr: 9.378e-05, eta: 1:18:01, time: 1.249, data_time: 0.005, memory: 14360, decode.loss_depth: 0.2991, loss: 0.2991
+2026-12-18 06:45:27,122 - depth - INFO - Iter [300/4000]	lr: 9.253e-05, eta: 1:17:35, time: 1.307, data_time: 0.050, memory: 14360, decode.loss_depth: 0.2788, loss: 0.2788
+2026-12-18 06:46:29,563 - depth - INFO - Iter [350/4000]	lr: 9.127e-05, eta: 1:16:27, time: 1.249, data_time: 0.005, memory: 14360, decode.loss_depth: 0.2513, loss: 0.2513
+2026-12-18 06:47:34,166 - depth - INFO - Iter [400/4000]	lr: 9.003e-05, eta: 1:15:40, time: 1.292, data_time: 0.051, memory: 14360, decode.loss_depth: 0.2409, loss: 0.2409
+2026-12-18 06:48:36,450 - depth - INFO - Iter [450/4000]	lr: 8.878e-05, eta: 1:14:31, time: 1.246, data_time: 0.005, memory: 14360, decode.loss_depth: 0.2306, loss: 0.2306
+2026-12-18 06:49:41,761 - depth - INFO - Iter [500/4000]	lr: 8.752e-05, eta: 1:13:44, time: 1.306, data_time: 0.050, memory: 14360, decode.loss_depth: 0.2247, loss: 0.2247
+2026-12-18 06:50:44,364 - depth - INFO - Iter [550/4000]	lr: 8.628e-05, eta: 1:12:37, time: 1.252, data_time: 0.005, memory: 14360, decode.loss_depth: 0.2157, loss: 0.2157
+2026-12-18 06:51:49,494 - depth - INFO - Iter [600/4000]	lr: 8.502e-05, eta: 1:11:45, time: 1.303, data_time: 0.050, memory: 14360, decode.loss_depth: 0.2100, loss: 0.2100
+2026-12-18 06:52:51,904 - depth - INFO - Iter [650/4000]	lr: 8.378e-05, eta: 1:10:37, time: 1.248, data_time: 0.005, memory: 14360, decode.loss_depth: 0.2093, loss: 0.2093
+2026-12-18 06:53:56,637 - depth - INFO - Iter [700/4000]	lr: 8.253e-05, eta: 1:09:41, time: 1.295, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1981, loss: 0.1981
+2026-12-18 06:54:59,614 - depth - INFO - Iter [750/4000]	lr: 8.127e-05, eta: 1:08:36, time: 1.260, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1911, loss: 0.1911
+2026-12-18 06:56:04,364 - depth - INFO - Iter [800/4000]	lr: 8.003e-05, eta: 1:07:38, time: 1.295, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1876, loss: 0.1876
+2026-12-18 06:57:06,524 - depth - INFO - Iter [850/4000]	lr: 7.878e-05, eta: 1:06:30, time: 1.243, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1805, loss: 0.1805
+2026-12-18 06:58:12,289 - depth - INFO - Iter [900/4000]	lr: 7.753e-05, eta: 1:05:35, time: 1.315, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1834, loss: 0.1834
+2026-12-18 06:59:15,465 - depth - INFO - Iter [950/4000]	lr: 7.628e-05, eta: 1:04:31, time: 1.263, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1781, loss: 0.1781
+2026-12-18 07:00:20,305 - depth - INFO - Exp name: xnet_i_convnext_t_nyu795_0.py
+2026-12-18 07:00:20,305 - depth - INFO - Iter [1000/4000]	lr: 7.503e-05, eta: 1:03:31, time: 1.297, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1746, loss: 0.1746
+2026-12-18 07:01:28,909 - depth - INFO - Summary:
+2026-12-18 07:01:28,910 - depth - INFO - 
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+|   a1   |   a2   |   a3   | abs_rel |  rmse  | log_10 | rmse_log |  silog  | sq_rel |
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+| 0.7486 | 0.9522 | 0.9895 |  0.1741 | 0.5804 | 0.0703 |  0.2042  | 17.1446 | 0.1384 |
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+2026-12-18 07:01:29,924 - depth - INFO - Now best checkpoint is saved as best_abs_rel_iter_1000.pth.
+2026-12-18 07:01:29,925 - depth - INFO - Best abs_rel is 0.1741 at 1000 iter.
+2026-12-18 07:01:29,925 - depth - INFO - Exp name: xnet_i_convnext_t_nyu795_0.py
+2026-12-18 07:01:29,925 - depth - INFO - Iter(val) [654]	a1: 0.7486, a2: 0.9522, a3: 0.9895, abs_rel: 0.17409008741378784, rmse: 0.5803943276405334, log_10: 0.07032575458288193, rmse_log: 0.20417575538158417, silog: 17.1446, sq_rel: 0.13838782906532288
+2026-12-18 07:02:31,840 - depth - INFO - Iter [1050/4000]	lr: 7.378e-05, eta: 1:05:39, time: 2.631, data_time: 1.398, memory: 14360, decode.loss_depth: 0.1690, loss: 0.1690
+2026-12-18 07:03:37,052 - depth - INFO - Iter [1100/4000]	lr: 7.253e-05, eta: 1:04:28, time: 1.304, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1601, loss: 0.1601
+2026-12-18 07:04:39,580 - depth - INFO - Iter [1150/4000]	lr: 7.127e-05, eta: 1:03:11, time: 1.251, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1629, loss: 0.1629
+2026-12-18 07:05:43,792 - depth - INFO - Iter [1200/4000]	lr: 7.003e-05, eta: 1:01:59, time: 1.284, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1623, loss: 0.1623
+2026-12-18 07:06:45,961 - depth - INFO - Iter [1250/4000]	lr: 6.878e-05, eta: 1:00:43, time: 1.243, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1582, loss: 0.1582
+2026-12-18 07:07:50,635 - depth - INFO - Iter [1300/4000]	lr: 6.753e-05, eta: 0:59:34, time: 1.293, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1522, loss: 0.1522
+2026-12-18 07:08:53,073 - depth - INFO - Iter [1350/4000]	lr: 6.627e-05, eta: 0:58:20, time: 1.249, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1558, loss: 0.1558
+2026-12-18 07:09:57,163 - depth - INFO - Iter [1400/4000]	lr: 6.503e-05, eta: 0:57:11, time: 1.282, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1518, loss: 0.1518
+2026-12-18 07:11:00,233 - depth - INFO - Iter [1450/4000]	lr: 6.378e-05, eta: 0:55:59, time: 1.261, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1488, loss: 0.1488
+2026-12-18 07:12:04,567 - depth - INFO - Iter [1500/4000]	lr: 6.253e-05, eta: 0:54:51, time: 1.287, data_time: 0.049, memory: 14360, decode.loss_depth: 0.1489, loss: 0.1489
+2026-12-18 07:13:06,959 - depth - INFO - Iter [1550/4000]	lr: 6.127e-05, eta: 0:53:40, time: 1.248, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1479, loss: 0.1479
+2026-12-18 07:14:11,344 - depth - INFO - Iter [1600/4000]	lr: 6.002e-05, eta: 0:52:32, time: 1.288, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1470, loss: 0.1470
+2026-12-18 07:15:14,167 - depth - INFO - Iter [1650/4000]	lr: 5.878e-05, eta: 0:51:22, time: 1.256, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1407, loss: 0.1407
+2026-12-18 07:16:19,195 - depth - INFO - Iter [1700/4000]	lr: 5.753e-05, eta: 0:50:16, time: 1.301, data_time: 0.052, memory: 14360, decode.loss_depth: 0.1424, loss: 0.1424
+2026-12-18 07:17:23,123 - depth - INFO - Iter [1750/4000]	lr: 5.627e-05, eta: 0:49:08, time: 1.279, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1411, loss: 0.1411
+2026-12-18 07:18:27,695 - depth - INFO - Iter [1800/4000]	lr: 5.503e-05, eta: 0:48:02, time: 1.291, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1347, loss: 0.1347
+2026-12-18 07:19:30,569 - depth - INFO - Iter [1850/4000]	lr: 5.377e-05, eta: 0:46:53, time: 1.257, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1349, loss: 0.1349
+2026-12-18 07:20:35,267 - depth - INFO - Iter [1900/4000]	lr: 5.253e-05, eta: 0:45:47, time: 1.294, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1376, loss: 0.1376
+2026-12-18 07:21:38,637 - depth - INFO - Iter [1950/4000]	lr: 5.128e-05, eta: 0:44:39, time: 1.267, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1359, loss: 0.1359
+2026-12-18 07:22:43,555 - depth - INFO - Exp name: xnet_i_convnext_t_nyu795_0.py
+2026-12-18 07:22:43,555 - depth - INFO - Iter [2000/4000]	lr: 5.003e-05, eta: 0:43:33, time: 1.298, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1326, loss: 0.1326
+2026-12-18 07:23:41,903 - depth - INFO - Summary:
+2026-12-18 07:23:41,904 - depth - INFO - 
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+|   a1   |   a2   |   a3   | abs_rel |  rmse  | log_10 | rmse_log |  silog  | sq_rel |
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+| 0.7703 | 0.9498 | 0.9888 |  0.1699 | 0.5339 | 0.0677 |  0.1962  | 15.8128 | 0.1215 |
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+2026-12-18 07:23:41,976 - depth - INFO - The previous best checkpoint /data/work_dirs/xnet_i_0/best_abs_rel_iter_1000.pth was removed
+2026-12-18 07:23:42,991 - depth - INFO - Now best checkpoint is saved as best_abs_rel_iter_2000.pth.
+2026-12-18 07:23:42,991 - depth - INFO - Best abs_rel is 0.1699 at 2000 iter.
+2026-12-18 07:23:42,991 - depth - INFO - Exp name: xnet_i_convnext_t_nyu795_0.py
+2026-12-18 07:23:42,991 - depth - INFO - Iter(val) [654]	a1: 0.7703, a2: 0.9498, a3: 0.9888, abs_rel: 0.16994135081768036, rmse: 0.5339244604110718, log_10: 0.06767699867486954, rmse_log: 0.19617585837841034, silog: 15.8128, sq_rel: 0.12148616462945938
+2026-12-18 07:24:45,522 - depth - INFO - Iter [2050/4000]	lr: 4.878e-05, eta: 0:43:22, time: 2.439, data_time: 1.194, memory: 14360, decode.loss_depth: 0.1305, loss: 0.1305
+2026-12-18 07:25:50,556 - depth - INFO - Iter [2100/4000]	lr: 4.752e-05, eta: 0:42:14, time: 1.301, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1260, loss: 0.1260
+2026-12-18 07:26:53,613 - depth - INFO - Iter [2150/4000]	lr: 4.627e-05, eta: 0:41:04, time: 1.261, data_time: 0.006, memory: 14360, decode.loss_depth: 0.1256, loss: 0.1256
+2026-12-18 07:27:58,092 - depth - INFO - Iter [2200/4000]	lr: 4.503e-05, eta: 0:39:55, time: 1.290, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1267, loss: 0.1267
+2026-12-18 07:29:01,505 - depth - INFO - Iter [2250/4000]	lr: 4.378e-05, eta: 0:38:46, time: 1.268, data_time: 0.006, memory: 14360, decode.loss_depth: 0.1298, loss: 0.1298
+2026-12-18 07:30:06,709 - depth - INFO - Iter [2300/4000]	lr: 4.253e-05, eta: 0:37:39, time: 1.304, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1231, loss: 0.1231
+2026-12-18 07:31:10,298 - depth - INFO - Iter [2350/4000]	lr: 4.128e-05, eta: 0:36:31, time: 1.272, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1182, loss: 0.1182
+2026-12-18 07:32:15,908 - depth - INFO - Iter [2400/4000]	lr: 4.003e-05, eta: 0:35:24, time: 1.312, data_time: 0.052, memory: 14360, decode.loss_depth: 0.1258, loss: 0.1258
+2026-12-18 07:33:19,478 - depth - INFO - Iter [2450/4000]	lr: 3.878e-05, eta: 0:34:16, time: 1.271, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1188, loss: 0.1188
+2026-12-18 07:34:24,615 - depth - INFO - Iter [2500/4000]	lr: 3.752e-05, eta: 0:33:08, time: 1.303, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1187, loss: 0.1187
+2026-12-18 07:35:27,997 - depth - INFO - Iter [2550/4000]	lr: 3.628e-05, eta: 0:32:01, time: 1.268, data_time: 0.006, memory: 14360, decode.loss_depth: 0.1246, loss: 0.1246
+2026-12-18 07:36:33,065 - depth - INFO - Iter [2600/4000]	lr: 3.502e-05, eta: 0:30:54, time: 1.301, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1195, loss: 0.1195
+2026-12-18 07:37:37,307 - depth - INFO - Iter [2650/4000]	lr: 3.378e-05, eta: 0:29:46, time: 1.285, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1198, loss: 0.1198
+2026-12-18 07:38:42,222 - depth - INFO - Iter [2700/4000]	lr: 3.253e-05, eta: 0:28:40, time: 1.298, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1217, loss: 0.1217
+2026-12-18 07:39:46,559 - depth - INFO - Iter [2750/4000]	lr: 3.128e-05, eta: 0:27:33, time: 1.287, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1145, loss: 0.1145
+2026-12-18 07:40:51,839 - depth - INFO - Iter [2800/4000]	lr: 3.003e-05, eta: 0:26:26, time: 1.306, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1193, loss: 0.1193
+2026-12-18 07:41:55,779 - depth - INFO - Iter [2850/4000]	lr: 2.877e-05, eta: 0:25:19, time: 1.279, data_time: 0.006, memory: 14360, decode.loss_depth: 0.1188, loss: 0.1188
+2026-12-18 07:43:00,756 - depth - INFO - Iter [2900/4000]	lr: 2.753e-05, eta: 0:24:13, time: 1.300, data_time: 0.052, memory: 14360, decode.loss_depth: 0.1129, loss: 0.1129
+2026-12-18 07:44:04,278 - depth - INFO - Iter [2950/4000]	lr: 2.628e-05, eta: 0:23:06, time: 1.270, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1178, loss: 0.1178
+2026-12-18 07:45:09,520 - depth - INFO - Exp name: xnet_i_convnext_t_nyu795_0.py
+2026-12-18 07:45:09,520 - depth - INFO - Iter [3000/4000]	lr: 2.502e-05, eta: 0:21:59, time: 1.305, data_time: 0.049, memory: 14360, decode.loss_depth: 0.1137, loss: 0.1137
+2026-12-18 07:46:08,740 - depth - INFO - Summary:
+2026-12-18 07:46:08,740 - depth - INFO - 
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+|   a1   |   a2   |   a3   | abs_rel |  rmse  | log_10 | rmse_log |  silog  | sq_rel |
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+| 0.8077 | 0.9646 | 0.9923 |  0.1478 | 0.4996 | 0.061  |  0.179   | 14.8808 | 0.1019 |
++--------+--------+--------+---------+--------+--------+----------+---------+--------+
+2026-12-18 07:46:08,812 - depth - INFO - The previous best checkpoint /data/work_dirs/xnet_i_0/best_abs_rel_iter_2000.pth was removed
+2026-12-18 07:46:09,838 - depth - INFO - Now best checkpoint is saved as best_abs_rel_iter_3000.pth.
+2026-12-18 07:46:09,838 - depth - INFO - Best abs_rel is 0.1478 at 3000 iter.
+2026-12-18 07:46:09,838 - depth - INFO - Exp name: xnet_i_convnext_t_nyu795_0.py
+2026-12-18 07:46:09,839 - depth - INFO - Iter(val) [654]	a1: 0.8077, a2: 0.9646, a3: 0.9923, abs_rel: 0.14778496325016022, rmse: 0.4995602071285248, log_10: 0.061016060411930084, rmse_log: 0.1789790838956833, silog: 14.8808, sq_rel: 0.1018819808959961
+2026-12-18 07:47:12,194 - depth - INFO - Iter [3050/4000]	lr: 2.378e-05, eta: 0:21:11, time: 2.453, data_time: 1.212, memory: 14360, decode.loss_depth: 0.1092, loss: 0.1092
+2026-12-18 07:48:17,457 - depth - INFO - Iter [3100/4000]	lr: 2.252e-05, eta: 0:20:04, time: 1.305, data_time: 0.050, memory: 14360, decode.loss_depth: 0.1152, loss: 0.1152
+2026-12-18 07:49:21,342 - depth - INFO - Iter [3150/4000]	lr: 2.128e-05, eta: 0:18:56, time: 1.278, data_time: 0.006, memory: 14360, decode.loss_depth: 0.1084, loss: 0.1084
+2026-12-18 07:50:26,626 - depth - INFO - Iter [3200/4000]	lr: 2.003e-05, eta: 0:17:49, time: 1.306, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1096, loss: 0.1096
+2026-12-18 07:51:30,782 - depth - INFO - Iter [3250/4000]	lr: 1.877e-05, eta: 0:16:41, time: 1.283, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1074, loss: 0.1074
+2026-12-18 07:52:36,045 - depth - INFO - Iter [3300/4000]	lr: 1.753e-05, eta: 0:15:34, time: 1.305, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1105, loss: 0.1105
+2026-12-18 07:53:39,733 - depth - INFO - Iter [3350/4000]	lr: 1.627e-05, eta: 0:14:27, time: 1.274, data_time: 0.006, memory: 14360, decode.loss_depth: 0.1109, loss: 0.1109
+2026-12-18 07:54:45,074 - depth - INFO - Iter [3400/4000]	lr: 1.503e-05, eta: 0:13:20, time: 1.307, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1098, loss: 0.1098
+2026-12-18 07:55:48,901 - depth - INFO - Iter [3450/4000]	lr: 1.378e-05, eta: 0:12:13, time: 1.277, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1064, loss: 0.1064
+2026-12-18 07:56:54,404 - depth - INFO - Iter [3500/4000]	lr: 1.252e-05, eta: 0:11:06, time: 1.310, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1062, loss: 0.1062
+2026-12-18 07:57:57,442 - depth - INFO - Iter [3550/4000]	lr: 1.128e-05, eta: 0:09:59, time: 1.261, data_time: 0.006, memory: 14360, decode.loss_depth: 0.1068, loss: 0.1068
+2026-12-18 07:59:02,363 - depth - INFO - Iter [3600/4000]	lr: 1.002e-05, eta: 0:08:52, time: 1.298, data_time: 0.052, memory: 14360, decode.loss_depth: 0.1011, loss: 0.1011
+2026-12-18 08:00:06,544 - depth - INFO - Iter [3650/4000]	lr: 8.775e-06, eta: 0:07:45, time: 1.284, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1066, loss: 0.1066
+2026-12-18 08:01:11,644 - depth - INFO - Iter [3700/4000]	lr: 7.525e-06, eta: 0:06:39, time: 1.302, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1031, loss: 0.1031
+2026-12-18 08:02:15,823 - depth - INFO - Iter [3750/4000]	lr: 6.275e-06, eta: 0:05:32, time: 1.284, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1117, loss: 0.1117
+2026-12-18 08:03:20,844 - depth - INFO - Iter [3800/4000]	lr: 5.025e-06, eta: 0:04:25, time: 1.300, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1056, loss: 0.1056
+2026-12-18 08:04:24,740 - depth - INFO - Iter [3850/4000]	lr: 3.775e-06, eta: 0:03:19, time: 1.278, data_time: 0.005, memory: 14360, decode.loss_depth: 0.1035, loss: 0.1035
+2026-12-18 08:05:30,301 - depth - INFO - Iter [3900/4000]	lr: 2.525e-06, eta: 0:02:12, time: 1.311, data_time: 0.052, memory: 14360, decode.loss_depth: 0.1058, loss: 0.1058
+2026-12-18 08:06:35,343 - depth - INFO - Iter [3950/4000]	lr: 1.275e-06, eta: 0:01:06, time: 1.301, data_time: 0.006, memory: 14360, decode.loss_depth: 0.1059, loss: 0.1059
+2026-12-18 08:07:40,645 - depth - INFO - Saving checkpoint at 4000 iterations
+2026-12-18 08:07:41,584 - depth - INFO - Exp name: xnet_i_convnext_t_nyu795_0.py
+2026-12-18 08:07:41,584 - depth - INFO - Iter [4000/4000]	lr: 2.500e-08, eta: 0:00:00, time: 1.325, data_time: 0.051, memory: 14360, decode.loss_depth: 0.1045, loss: 0.1045
+2026-12-18 08:08:42,088 - depth - INFO - Summary:
+2026-12-18 08:08:42,089 - depth - INFO - 
++--------+--------+--------+---------+-------+--------+----------+---------+--------+
+|   a1   |   a2   |   a3   | abs_rel |  rmse | log_10 | rmse_log |  silog  | sq_rel |
++--------+--------+--------+---------+-------+--------+----------+---------+--------+
+| 0.8095 | 0.9639 | 0.9921 |  0.1479 | 0.497 | 0.0609 |  0.1784  | 14.7478 | 0.1015 |
++--------+--------+--------+---------+-------+--------+----------+---------+--------+
+2026-12-18 08:08:42,089 - depth - INFO - Exp name: xnet_i_convnext_t_nyu795_0.py
+2026-12-18 08:08:42,089 - depth - INFO - Iter(val) [654]	a1: 0.8095, a2: 0.9639, a3: 0.9921, abs_rel: 0.14789466559886932, rmse: 0.49698808789253235, log_10: 0.060851141810417175, rmse_log: 0.1783578097820282, silog: 14.7478, sq_rel: 0.10154124349355698
